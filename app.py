@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from utils.audio_processor import DOWNLOAD_DIR, process_input
-from core.transcriber import transcribe_all
+from core.transcriber import transcribe_all, transcribe_youtube_gemini
 from core.summarizer import summarize, generate_title
 from core.extractor import extract_action_items, extract_key_decisions, extract_questions
 from core.rag_engine import build_rag_chain, ask_question
@@ -439,12 +439,23 @@ if run_btn:
                 st.info("⚙️ Pipeline running — see sidebar for live status…")
 
             update_step("audio", "active")
-            chunks = process_input(resolved_source)
-            update_step("audio", "done")
+            try:
+                chunks = process_input(resolved_source)
+                update_step("audio", "done")
 
-            update_step("transcript", "active")
-            transcript = transcribe_all(chunks, language)
-            update_step("transcript", "done")
+                update_step("transcript", "active")
+                transcript = transcribe_all(chunks, language)
+                update_step("transcript", "done")
+            except Exception as audio_err:
+                if resolved_source.startswith(("http://", "https://")):
+                    update_step("audio", "done")
+                    update_step("transcript", "active")
+                    with progress_placeholder.container():
+                        st.info("☁️ YouTube blocked direct download — transcribing via Gemini fallback…")
+                    transcript = transcribe_youtube_gemini(resolved_source, language)
+                    update_step("transcript", "done")
+                else:
+                    raise audio_err
 
             update_step("title", "active")
             title = generate_title(transcript)

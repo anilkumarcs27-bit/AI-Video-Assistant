@@ -38,6 +38,7 @@ def download_youtube_audio(url: str) -> str:
     output_path = os.path.join(DOWNLOAD_DIR, "%(id)s.%(ext)s")
     cookies_file = _resolve_cookies_file()
     last_error = None
+    errors: list[str] = []
 
     for clients in _PLAYER_CLIENT_STRATEGIES:
         ydl_opts = {
@@ -77,19 +78,21 @@ def download_youtube_audio(url: str) -> str:
             if os.path.exists(wav_path):
                 return wav_path
             last_error = FileNotFoundError(f"Downloaded YouTube audio WAV not found at: {wav_path}")
+            errors.append(str(last_error))
         except Exception as exc:
             last_error = exc
+            errors.append(str(exc))
 
-    err_msg = str(last_error)
-    if "403" in err_msg or "Sign in to confirm" in err_msg or "bot" in err_msg.lower():
+    combined = " | ".join(errors)
+    if any(tok in combined.lower() for tok in ("403", "sign in to confirm", "bot", "page needs to be reloaded")):
         raise RuntimeError(
             "YouTube blocked the download from this server IP (403 Forbidden / anti-bot check). "
             "On cloud hosting, please upload the audio/video file directly using the sidebar uploader, "
             "or add YOUTUBE_COOKIES in Streamlit Secrets. "
-            f"Original error: {err_msg}"
+            f"Original error: {last_error}"
         ) from last_error
 
-    raise RuntimeError(f"Failed to download YouTube audio: {err_msg}") from last_error
+    raise RuntimeError(f"Failed to download YouTube audio: {last_error}") from last_error
 
 
 def convert_to_wav(input_path: str) -> str:
