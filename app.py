@@ -1,11 +1,12 @@
 import html
+import os
 import time
 import streamlit as st
 from dotenv import load_dotenv
 
 load_dotenv()
 
-from utils.audio_processor import process_input
+from utils.audio_processor import DOWNLOAD_DIR, process_input
 from core.transcriber import transcribe_all
 from core.summarizer import summarize, generate_title
 from core.extractor import extract_action_items, extract_key_decisions, extract_questions
@@ -389,6 +390,11 @@ with st.sidebar:
 
     st.markdown('<span class="badge badge-purple">Input</span>', unsafe_allow_html=True)
     source = st.text_input("YouTube URL or File Path", placeholder="https://youtube.com/watch?v=... or /path/to/file.mp4")
+    uploaded_file = st.file_uploader(
+        "Or upload audio/video file",
+        type=["mp4", "mp3", "wav", "m4a", "mkv", "webm", "ogg", "flac"],
+        help="Recommended on cloud hosting if YouTube blocks datacenter downloads.",
+    )
 
     language = st.selectbox("Language", ["english", "hinglish"], index=0)
 
@@ -405,9 +411,17 @@ st.markdown("---")
 
 # ── Run Pipeline ────────────────────────────────────────────────────────────────
 if run_btn:
-    if not source.strip():
-        st.error("Please enter a YouTube URL or file path.")
+    if not source.strip() and uploaded_file is None:
+        st.error("Please enter a YouTube URL, file path, or upload an audio/video file.")
     else:
+        resolved_source = source.strip()
+        if not resolved_source and uploaded_file is not None:
+            os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+            upload_path = os.path.join(DOWNLOAD_DIR, os.path.basename(uploaded_file.name))
+            with open(upload_path, "wb") as f:
+                f.write(uploaded_file.getbuffer())
+            resolved_source = upload_path
+
         st.session_state.pipeline_done = False
         st.session_state.result = None
         st.session_state.chat_history = []
@@ -425,7 +439,7 @@ if run_btn:
                 st.info("⚙️ Pipeline running — see sidebar for live status…")
 
             update_step("audio", "active")
-            chunks = process_input(source)
+            chunks = process_input(resolved_source)
             update_step("audio", "done")
 
             update_step("transcript", "active")

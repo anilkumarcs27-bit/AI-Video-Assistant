@@ -1,48 +1,95 @@
 import os
 import yt_dlp
 from pydub import AudioSegment
+from core.llm import get_config
 
 DOWNLOAD_DIR = "downloades"
 CHUNKS_DIR = os.path.join(DOWNLOAD_DIR, "chunks")
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 os.makedirs(CHUNKS_DIR, exist_ok=True)
 
+_PLAYER_CLIENT_STRATEGIES = [
+    ["android_vr"],
+    ["android"],
+    None,
+    ["tv"],
+]
+
 
 def _clean_source(source: str) -> str:
     return source.strip().strip('"').strip("'")
 
 
+def _resolve_cookies_file() -> str | None:
+    """Return a Netscape cookies.txt path from env/Streamlit secrets or repo root if present."""
+    if os.path.isfile("cookies.txt"):
+        return "cookies.txt"
+
+    raw_cookies = get_config("YOUTUBE_COOKIES")
+    if raw_cookies:
+        cookies_path = os.path.join(DOWNLOAD_DIR, "yt_cookies.txt")
+        with open(cookies_path, "w", encoding="utf-8") as f:
+            f.write(raw_cookies)
+        return cookies_path
+    return None
+
+
 def download_youtube_audio(url: str) -> str:
-    output_path = os.path.join(DOWNLOAD_DIR, "%(title)s.%(ext)s")
-    ydl_opts = {
-        "format": "bestaudio/best",
-        "outtmpl": output_path,
-        "noplaylist": True,
-        "postprocessors": [
-            {
-                "key": "FFmpegExtractAudio",
-                "preferredcodec": "wav",
-                "preferredquality": "192",
-            }
-        ],
-        "quiet": True,
-    }
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(url, download=True)
-        base, _ = os.path.splitext(ydl.prepare_filename(info))
-        wav_path = f"{base}.wav"
+    output_path = os.path.join(DOWNLOAD_DIR, "%(id)s.%(ext)s")
+    cookies_file = _resolve_cookies_file()
+    last_error = None
 
-        if not os.path.exists(wav_path):
-            for dl in info.get("requested_downloads", []):
-                fp = dl.get("filepath")
-                if fp and os.path.exists(fp):
-                    wav_path = fp
-                    break
+    for clients in _PLAYER_CLIENT_STRATEGIES:
+        ydl_opts = {
+            "format": "bestaudio/best",
+            "outtmpl": output_path,
+            "noplaylist": True,
+            "retries": 3,
+            "fragment_retries": 3,
+            "postprocessors": [
+                {
+                    "key": "FFmpegExtractAudio",
+                    "preferredcodec": "wav",
+                    "preferredquality": "192",
+                }
+            ],
+            "quiet": True,
+            "no_warnings": True,
+        }
+        if clients:
+            ydl_opts["extractor_args"] = {"youtube": {"player_client": clients}}
+        if cookies_file:
+            ydl_opts["cookiefile"] = cookies_file
 
-    if not os.path.exists(wav_path):
-        raise FileNotFoundError(f"Downloaded YouTube audio WAV not found at: {wav_path}")
+        try:
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(url, download=True)
+                base, _ = os.path.splitext(ydl.prepare_filename(info))
+                wav_path = f"{base}.wav"
 
-    return wav_path
+                if not os.path.exists(wav_path):
+                    for dl in info.get("requested_downloads", []):
+                        fp = dl.get("filepath")
+                        if fp and os.path.exists(fp):
+                            wav_path = fp
+                            break
+
+            if os.path.exists(wav_path):
+                return wav_path
+            last_error = FileNotFoundError(f"Downloaded YouTube audio WAV not found at: {wav_path}")
+        except Exception as exc:
+            last_error = exc
+
+    err_msg = str(last_error)
+    if "403" in err_msg or "Sign in to confirm" in err_msg or "bot" in err_msg.lower():
+        raise RuntimeError(
+            "YouTube blocked the download from this server IP (403 Forbidden / anti-bot check). "
+            "On cloud hosting, please upload the audio/video file directly using the sidebar uploader, "
+            "or add YOUTUBE_COOKIES in Streamlit Secrets. "
+            f"Original error: {err_msg}"
+        ) from last_error
+
+    raise RuntimeError(f"Failed to download YouTube audio: {err_msg}") from last_error
 
 
 def convert_to_wav(input_path: str) -> str:

@@ -1,8 +1,8 @@
 import os
 import requests
 import whisper
-from dotenv import load_dotenv
 from pydub import AudioSegment
+from core.llm import get_config
 
 # Sarvam's sync STT-translate API rejects audio longer than 30s.
 # We slice each chunk into 25s pieces (with a 5s safety margin) before sending.
@@ -14,14 +14,12 @@ _loaded_model_name = None
 
 
 def _get_whisper_model_name() -> str:
-    load_dotenv()
-    return os.getenv("WHISPER_MODEL", "small")
+    return get_config("WHISPER_MODEL", "small")
 
 
 def _get_sarvam_config() -> tuple[str, str]:
-    load_dotenv()
-    api_key = os.getenv("SARVAM_API_KEY", "").strip()
-    model = os.getenv("SARVAM_STT_MODEL", "saaras:v2.5").strip()
+    api_key = get_config("SARVAM_API_KEY")
+    model = get_config("SARVAM_STT_MODEL", "saaras:v2.5")
     return api_key, model
 
 
