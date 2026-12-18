@@ -21,311 +21,520 @@ except ImportError:
 # ─── Page Config ────────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="AI Video Assistant",
-    page_icon="🎬",
+    page_icon="▪",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# ─── Custom CSS ─────────────────────────────────────────────────────────────────
+# ─── Custom CSS (Graphite Dark Ramp · Studio Editorial) ─────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
-/* ── Root Variables ── */
 :root {
-    --bg: #0a0a0f;
-    --surface: #111118;
-    --surface-2: #1a1a25;
-    --border: #2a2a3a;
-    --accent: #7c3aed;
-    --accent-glow: #9f67ff;
-    --accent-2: #06b6d4;
-    --text: #e8e8f0;
-    --text-muted: #7070a0;
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
+    --bg-deep: #0f0f10;
+    --bg: #141415;
+    --card: #19191b;
+    --raised: #232325;
+    --border: rgba(237, 237, 237, 0.08);
+    --border-strong: rgba(237, 237, 237, 0.14);
+    --text: #ededed;
+    --text-secondary: #a1a1a6;
+    --text-muted: #85858b;
+    --accent: #e09f3e;
+    --positive: #4cc38a;
+    --negative: #e5484d;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ── Global Reset ── */
-html, body, [class*="css"] {
-    font-family: 'JetBrains Mono', monospace;
+/* ── Base Surfaces & Typography ── */
+html, body, .stApp {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--bg) !important;
     color: var(--text) !important;
+    -webkit-font-smoothing: antialiased;
 }
 
-.stApp {
-    background: var(--bg) !important;
-}
-
-/* Animated grid background */
-.stApp::before {
-    content: '';
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background-image:
-        linear-gradient(rgba(124, 58, 237, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(124, 58, 237, 0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-    z-index: 0;
+.block-container {
+    padding-top: 2rem !important;
+    padding-bottom: 3rem !important;
+    max-width: 1360px !important;
 }
 
 /* ── Sidebar ── */
 [data-testid="stSidebar"] {
-    background: var(--surface) !important;
+    background-color: var(--bg-deep) !important;
     border-right: 1px solid var(--border) !important;
 }
 
-[data-testid="stSidebar"] * {
-    color: var(--text) !important;
+[data-testid="stSidebar"] .block-container {
+    padding-top: 1.5rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
 }
 
-/* ── Headings ── */
-h1, h2, h3, h4, h5, h6 {
-    font-family: 'Syne', sans-serif !important;
-    color: var(--text) !important;
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] label {
+    color: var(--text-secondary);
 }
 
-/* ── Hero Title ── */
-.hero-title {
-    font-family: 'Syne', sans-serif;
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 800;
-    line-height: 1.1;
-    margin: 0;
-    background: linear-gradient(135deg, #ffffff 0%, var(--accent-glow) 50%, var(--accent-2) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.hero-sub {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    margin-top: 0.5rem;
-}
-
-/* ── Cards ── */
-.card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.5rem;
-    margin-bottom: 1rem;
-    position: relative;
-    overflow: hidden;
-    transition: border-color 0.2s;
-}
-
-.card:hover {
-    border-color: var(--accent);
-}
-
-.card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0;
-    width: 3px; height: 100%;
-    background: linear-gradient(180deg, var(--accent), var(--accent-2));
-}
-
-.card-title {
-    font-family: 'Syne', sans-serif;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-bottom: 0.75rem;
+.brand-mark {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 10px;
+    margin-bottom: 4px;
 }
 
-.card-content {
-    font-size: 0.875rem;
-    line-height: 1.7;
+.brand-glyph {
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
+.brand-name {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
     color: var(--text);
 }
 
+.brand-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.01em;
+    color: var(--text-muted);
+    margin: 16px 0 8px 0;
+}
+
+/* ── Page Header ── */
+.page-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.01em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.page-title {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(28px, 3vw, 34px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin: 0;
+}
+
+.page-sub {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+    max-width: 38rem;
+}
+
+/* ── Cards & Panels ── */
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: border-color 150ms var(--ease);
+}
+
+.card:hover {
+    border-color: var(--border-strong);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.01em;
+}
+
+.card-header svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--text-muted);
+}
+
+.session-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin: 0;
+}
+
+.card-content {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text-secondary);
+}
+
+.card-content strong {
+    color: var(--text);
+    font-weight: 500;
+}
+
 .card-content p {
-    margin: 0.35rem 0;
+    margin: 0 0 8px 0;
+}
+
+.card-content p:last-child {
+    margin-bottom: 0;
 }
 
 .card-content ul, .card-content ol {
-    padding-left: 1.25rem;
-    margin: 0.4rem 0;
+    padding-left: 20px;
+    margin: 4px 0 8px 0;
 }
 
 .card-content li {
-    margin-bottom: 0.25rem;
+    margin-bottom: 6px;
 }
 
-/* ── Accent Badge ── */
-.badge {
-    display: inline-block;
-    padding: 0.2rem 0.6rem;
-    border-radius: 4px;
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+.card-content li:last-child {
+    margin-bottom: 0;
 }
 
-.badge-purple { background: rgba(124,58,237,0.2); color: var(--accent-glow); border: 1px solid rgba(124,58,237,0.3); }
-.badge-cyan   { background: rgba(6,182,212,0.15); color: var(--accent-2);    border: 1px solid rgba(6,182,212,0.3); }
-.badge-green  { background: rgba(16,185,129,0.15); color: var(--success);    border: 1px solid rgba(16,185,129,0.3); }
+/* ── Empty State Feature Grid ── */
+.empty-shell {
+    padding: 24px 0 8px 0;
+}
 
-/* ── Input & Buttons ── */
+.empty-headline {
+    font-family: 'Inter', sans-serif;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin: 0 0 8px 0;
+}
+
+.empty-lead {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--text-secondary);
+    max-width: 36rem;
+    margin: 0 0 24px 0;
+}
+
+.step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    height: 100%;
+}
+
+.step-index {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--accent);
+    margin-bottom: 8px;
+}
+
+.step-heading {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var(--text);
+    margin-bottom: 6px;
+}
+
+.step-copy {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--text-muted);
+}
+
+/* ── Inputs & Controls ── */
+.stTextInput label,
+.stSelectbox label,
+.stFileUploader label {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--text-secondary) !important;
+}
+
 .stTextInput > div > div > input,
 .stSelectbox > div > div {
-    background: var(--surface-2) !important;
+    background-color: var(--raised) !important;
     border: 1px solid var(--border) !important;
     border-radius: 8px !important;
     color: var(--text) !important;
-    font-family: 'JetBrains Mono', monospace !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 14px !important;
+    transition: border-color 150ms var(--ease) !important;
+}
+
+.stTextInput > div > div > input::placeholder {
+    color: var(--text-muted) !important;
 }
 
 .stTextInput > div > div > input:focus {
     border-color: var(--accent) !important;
-    box-shadow: 0 0 0 2px rgba(124,58,237,0.2) !important;
+    box-shadow: none !important;
 }
 
+[data-testid="stFileUploaderDropzone"] {
+    background-color: var(--raised) !important;
+    border: 1px dashed var(--border-strong) !important;
+    border-radius: 8px !important;
+    padding: 12px !important;
+}
+
+/* Primary button: off-white from graphite ramp with dark text */
 .stButton > button,
 .stFormSubmitButton > button {
-    background: linear-gradient(135deg, var(--accent), #5b21b6) !important;
-    color: white !important;
-    border: none !important;
+    background-color: var(--text) !important;
+    color: var(--bg-deep) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
     border-radius: 8px !important;
-    font-family: 'Syne', sans-serif !important;
-    font-weight: 700 !important;
-    font-size: 0.875rem !important;
-    letter-spacing: 0.05em !important;
-    padding: 0.6rem 1.5rem !important;
-    transition: all 0.2s !important;
-    text-transform: uppercase !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    font-family: 'Inter', sans-serif !important;
+    font-weight: 500 !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    padding: 8px 16px !important;
+    min-height: 40px !important;
+    transition: background-color 150ms var(--ease), transform 120ms var(--ease) !important;
 }
 
 .stButton > button:hover,
 .stFormSubmitButton > button:hover {
-    transform: translateY(-1px) !important;
-    box-shadow: 0 8px 25px rgba(124,58,237,0.4) !important;
+    background-color: #ffffff !important;
+    color: var(--bg-deep) !important;
+}
+
+.stButton > button:active,
+.stFormSubmitButton > button:active {
+    transform: scale(0.98) !important;
 }
 
 /* Secondary button */
 .stButton > button[kind="secondary"] {
-    background: var(--surface-2) !important;
+    background-color: var(--raised) !important;
+    color: var(--text) !important;
     border: 1px solid var(--border) !important;
+    box-shadow: none !important;
 }
 
-/* ── Progress / Status ── */
-.status-bar {
+.stButton > button[kind="secondary"]:hover {
+    background-color: #2c2c30 !important;
+    border-color: var(--border-strong) !important;
+}
+
+/* ── Sidebar Pipeline Status Ledger ── */
+.status-row {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    background: var(--surface-2);
-    border-radius: 8px;
-    margin: 0.4rem 0;
+    justify-content: space-between;
+    height: 36px;
+    padding: 0 12px;
+    background: var(--card);
     border: 1px solid var(--border);
-    font-size: 0.8rem;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.status-row.is-active {
+    background: var(--raised);
+    border-color: var(--border-strong);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.status-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .status-dot {
-    width: 8px; height: 8px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     flex-shrink: 0;
 }
 
-.dot-active   { background: var(--accent-glow); box-shadow: 0 0 8px var(--accent-glow); animation: pulse 1.5s infinite; }
-.dot-done     { background: var(--success); }
-.dot-pending  { background: var(--border); }
+.dot-active  { background: var(--accent); }
+.dot-done    { background: var(--positive); }
+.dot-pending { background: rgba(237, 237, 237, 0.22); }
 
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0.4; }
+.status-state {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
 }
 
-/* ── Chat ── */
-.chat-container {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.25rem;
-    max-height: 420px;
-    overflow-y: auto;
-    margin-bottom: 1rem;
+.status-row.is-active .status-state {
+    color: var(--accent);
 }
 
-.chat-msg {
-    margin-bottom: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
+/* ── Transcript Box & Expander ── */
+[data-testid="stExpander"] {
+    background: var(--card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
 }
 
-.chat-label {
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
+[data-testid="stExpander"] summary {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    color: var(--text) !important;
 }
 
-.chat-bubble {
-    display: inline-block;
-    padding: 0.6rem 1rem;
-    border-radius: 10px;
-    font-size: 0.85rem;
-    line-height: 1.6;
-    max-width: 90%;
-}
-
-.user-label  { color: var(--accent-glow); }
-.bot-label   { color: var(--accent-2); }
-
-.user-bubble { background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.25); align-self: flex-end; }
-.bot-bubble  { background: rgba(6,182,212,0.1);  border: 1px solid rgba(6,182,212,0.2);   align-self: flex-start; }
-
-/* ── Divider ── */
-hr {
-    border: none !important;
-    border-top: 1px solid var(--border) !important;
-    margin: 1.5rem 0 !important;
-}
-
-/* ── Transcript box ── */
 .transcript-box {
-    background: var(--surface-2);
+    background: var(--bg-deep);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 1.25rem;
-    font-size: 0.82rem;
-    line-height: 1.8;
-    max-height: 300px;
+    padding: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 20px;
+    max-height: 320px;
     overflow-y: auto;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     white-space: pre-wrap;
     word-break: break-word;
 }
 
-/* ── Stale Streamlit elements ── */
-.stProgress > div > div > div { background: var(--accent) !important; }
-.stSpinner > div { border-top-color: var(--accent) !important; }
-[data-testid="stMarkdownContainer"] p { color: var(--text) !important; }
-label { color: var(--text-muted) !important; font-size: 0.8rem !important; }
+/* ── Chat Workspace ── */
+.chat-heading {
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin: 0 0 12px 0;
+}
 
-/* scrollbar */
-::-webkit-scrollbar { width: 5px; height: 5px; }
+.chat-container {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    max-height: 440px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+}
+
+.chat-msg {
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.chat-msg:last-child {
+    margin-bottom: 0;
+}
+
+.chat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.user-label { color: var(--accent); }
+.bot-label  { color: var(--text-muted); }
+
+.chat-bubble {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 21px;
+    max-width: 85%;
+    color: var(--text);
+}
+
+.chat-bubble p { margin: 0 0 6px 0; }
+.chat-bubble p:last-child { margin-bottom: 0; }
+
+.user-bubble {
+    background: var(--raised);
+    border: 1px solid var(--border-strong);
+    align-self: flex-end;
+}
+
+.bot-bubble {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    align-self: flex-start;
+}
+
+/* ── Dividers & Native Feedback ── */
+hr {
+    border: none !important;
+    border-top: 1px solid var(--border) !important;
+    margin: 20px 0 !important;
+}
+
+.stProgress > div > div > div { background: var(--accent) !important; }
+.stSpinner > div { border-top-color: var(--text) !important; }
+[data-testid="stMarkdownContainer"] p { color: inherit; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+::-webkit-scrollbar-thumb { background: rgba(237, 237, 237, 0.14); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(237, 237, 237, 0.25); }
 </style>
 """, unsafe_allow_html=True)
+
+# ─── Icons (16px, stroke 1.5) ───────────────────────────────────────────────────
+_ICONS = {
+    "waveform": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h2l3-7 4 14 4-10 3 6 2-3h2"/></svg>',
+    "doc":      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>',
+    "check":    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    "flag":     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+    "help":     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    "title":    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>',
+    "chat":     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+}
 
 # ─── Session State Init ──────────────────────────────────────────────────────────
 for key, default in {
@@ -340,38 +549,41 @@ for key, default in {
 
 # ─── Helpers ────────────────────────────────────────────────────────────────────
 PIPELINE_STEPS = [
-    ("audio",      "🔊", "Audio Processing"),
-    ("transcript", "📝", "Transcription"),
-    ("title",      "🏷️", "Title Generation"),
-    ("summary",    "📋", "Summarisation"),
-    ("extract",    "🔍", "Extraction"),
-    ("rag",        "🧠", "RAG Engine"),
+    ("audio",      "Audio processing"),
+    ("transcript", "Transcription"),
+    ("title",      "Title generation"),
+    ("summary",    "Summarisation"),
+    ("extract",    "Extraction"),
+    ("rag",        "Vector indexing"),
 ]
 
 
-def step_status(steps: dict, key: str) -> str:
+def step_status(steps: dict, key: str) -> tuple[str, str, str]:
     s = steps.get(key, "pending")
-    if s == "active":  return "dot-active"
-    if s == "done":    return "dot-done"
-    return "dot-pending"
+    if s == "active":
+        return "dot-active", "is-active", "Running"
+    if s == "done":
+        return "dot-done", "", "Done"
+    return "dot-pending", "", "Queued"
 
 
-def render_step_bar(label: str, key: str, icon: str):
-    css = step_status(st.session_state.pipeline_steps, key)
+def render_step_bar(label: str, key: str):
+    dot_cls, row_cls, state_txt = step_status(st.session_state.pipeline_steps, key)
     st.markdown(f"""
-    <div class="status-bar">
-        <div class="status-dot {css}"></div>
-        <span>{icon} {label}</span>
+    <div class="status-row {row_cls}">
+        <div class="status-left">
+            <div class="status-dot {dot_cls}"></div>
+            <span>{label}</span>
+        </div>
+        <span class="status-state">{state_txt}</span>
     </div>""", unsafe_allow_html=True)
 
 
 def render_pipeline_status(placeholder):
     with placeholder.container():
-        st.markdown("---")
-        badge_cls = "badge-green" if st.session_state.pipeline_done else "badge-cyan"
-        st.markdown(f'<span class="badge {badge_cls}">Pipeline Status</span>', unsafe_allow_html=True)
-        for step, icon, label in PIPELINE_STEPS:
-            render_step_bar(label, step, icon)
+        st.markdown('<div class="section-label">Pipeline status</div>', unsafe_allow_html=True)
+        for step, label in PIPELINE_STEPS:
+            render_step_bar(label, step)
 
 
 def render_markdown_html(text: str) -> str:
@@ -384,29 +596,37 @@ def render_markdown_html(text: str) -> str:
 
 # ─── Sidebar ────────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown('<div class="hero-title" style="font-size:1.6rem">🎬 AI<br>Video</div>', unsafe_allow_html=True)
-    st.markdown('<div class="hero-sub">Meeting Intelligence</div>', unsafe_allow_html=True)
+    st.markdown(f"""
+    <div class="brand-mark">
+        <span class="brand-glyph">{_ICONS['waveform']}</span>
+        <span class="brand-name">AI Video Assistant</span>
+    </div>
+    <div class="brand-sub">Meeting &amp; lecture notes</div>
+    """, unsafe_allow_html=True)
     st.markdown("---")
 
-    st.markdown('<span class="badge badge-purple">Input</span>', unsafe_allow_html=True)
-    source = st.text_input("YouTube URL or File Path", placeholder="https://youtube.com/watch?v=... or /path/to/file.mp4")
+    st.markdown('<div class="section-label">Source</div>', unsafe_allow_html=True)
+    source = st.text_input("YouTube URL or file path", placeholder="https://youtu.be/... or /path/to/video.mp4")
     uploaded_file = st.file_uploader(
-        "Or upload audio/video file",
+        "Upload audio or video",
         type=["mp4", "mp3", "wav", "m4a", "mkv", "webm", "ogg", "flac"],
         help="Recommended on cloud hosting if YouTube blocks datacenter downloads.",
     )
 
-    language = st.selectbox("Language", ["english", "hinglish"], index=0)
+    language = st.selectbox("Spoken language", ["english", "hinglish"], index=0)
 
-    run_btn = st.button("⚡  Analyse", use_container_width=True)
+    run_btn = st.button("Analyse", use_container_width=True)
 
     sidebar_status_placeholder = st.empty()
     if st.session_state.pipeline_done or st.session_state.pipeline_steps:
         render_pipeline_status(sidebar_status_placeholder)
 
 # ─── Main Area ──────────────────────────────────────────────────────────────────
-st.markdown('<div class="hero-title">AI Video Assistant</div>', unsafe_allow_html=True)
-st.markdown('<div class="hero-sub">Transcribe · Summarise · Chat with your meetings</div>', unsafe_allow_html=True)
+st.markdown("""
+<div class="page-eyebrow">Transcript · Summary · Q&amp;A</div>
+<h1 class="page-title">AI Video Assistant</h1>
+<div class="page-sub">Turn recorded meetings, lectures, or YouTube videos into structured notes and a searchable transcript.</div>
+""", unsafe_allow_html=True)
 st.markdown("---")
 
 # ── Run Pipeline ────────────────────────────────────────────────────────────────
@@ -425,7 +645,7 @@ if run_btn:
         st.session_state.pipeline_done = False
         st.session_state.result = None
         st.session_state.chat_history = []
-        st.session_state.pipeline_steps = {k: "pending" for k, _, _ in PIPELINE_STEPS}
+        st.session_state.pipeline_steps = {k: "pending" for k, _ in PIPELINE_STEPS}
         render_pipeline_status(sidebar_status_placeholder)
 
         progress_placeholder = st.empty()
@@ -436,7 +656,7 @@ if run_btn:
 
         try:
             with progress_placeholder.container():
-                st.info("⚙️ Pipeline running — see sidebar for live status…")
+                st.info("Running analysis — live progress is shown in the sidebar.")
 
             update_step("audio", "active")
             try:
@@ -451,7 +671,7 @@ if run_btn:
                     update_step("audio", "done")
                     update_step("transcript", "active")
                     with progress_placeholder.container():
-                        st.info("☁️ YouTube blocked direct download — transcribing via Gemini fallback…")
+                        st.info("Direct YouTube download blocked — switching to cloud transcription fallback.")
                     transcript = transcribe_youtube_gemini(resolved_source, language)
                     update_step("transcript", "done")
                 else:
@@ -486,17 +706,17 @@ if run_btn:
             }
             st.session_state.pipeline_done = True
             render_pipeline_status(sidebar_status_placeholder)
-            progress_placeholder.success("✅ Analysis complete!")
+            progress_placeholder.success("Analysis complete.")
             time.sleep(0.5)
             progress_placeholder.empty()
             st.rerun()
 
         except Exception as e:
-            for k, _, _ in PIPELINE_STEPS:
+            for k, _ in PIPELINE_STEPS:
                 if st.session_state.pipeline_steps.get(k) == "active":
                     st.session_state.pipeline_steps[k] = "pending"
             render_pipeline_status(sidebar_status_placeholder)
-            progress_placeholder.error(f"❌ Error: {e}")
+            progress_placeholder.error(f"Error: {e}")
 
 # ── Results ──────────────────────────────────────────────────────────────────────
 if st.session_state.result:
@@ -505,10 +725,8 @@ if st.session_state.result:
     # Title banner
     st.markdown(f"""
     <div class="card">
-        <div class="card-title">📌 Session Title</div>
-        <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;color:var(--text)">
-            {html.escape(str(r['title']))}
-        </div>
+        <div class="card-header">{_ICONS['title']}<span>Session title</span></div>
+        <h2 class="session-title">{html.escape(str(r['title']))}</h2>
     </div>""", unsafe_allow_html=True)
 
     # Top row: summary + transcript
@@ -517,12 +735,12 @@ if st.session_state.result:
     with col1:
         st.markdown(f"""
         <div class="card">
-            <div class="card-title">📋 Summary</div>
+            <div class="card-header">{_ICONS['doc']}<span>Summary</span></div>
             <div class="card-content">{render_markdown_html(r['summary'])}</div>
         </div>""", unsafe_allow_html=True)
 
     with col2:
-        with st.expander("📝 Full Transcript", expanded=False):
+        with st.expander("Full transcript", expanded=False):
             st.markdown(f'<div class="transcript-box">{html.escape(r["transcript"])}</div>', unsafe_allow_html=True)
 
     # Second row: action items | decisions | questions
@@ -531,28 +749,28 @@ if st.session_state.result:
     with c1:
         st.markdown(f"""
         <div class="card">
-            <div class="card-title">✅ Action Items</div>
+            <div class="card-header">{_ICONS['check']}<span>Action items</span></div>
             <div class="card-content">{render_markdown_html(r['action_items'])}</div>
         </div>""", unsafe_allow_html=True)
 
     with c2:
         st.markdown(f"""
         <div class="card">
-            <div class="card-title">🔑 Key Decisions</div>
+            <div class="card-header">{_ICONS['flag']}<span>Key decisions</span></div>
             <div class="card-content">{render_markdown_html(r['key_decisions'])}</div>
         </div>""", unsafe_allow_html=True)
 
     with c3:
         st.markdown(f"""
         <div class="card">
-            <div class="card-title">❓ Open Questions</div>
+            <div class="card-header">{_ICONS['help']}<span>Open questions</span></div>
             <div class="card-content">{render_markdown_html(r['open_questions'])}</div>
         </div>""", unsafe_allow_html=True)
 
     st.markdown("---")
 
     # ── RAG Chat ──────────────────────────────────────────────────────────────
-    st.markdown('<div style="font-family:\'Syne\',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:1rem">💬 Chat with your Meeting</div>', unsafe_allow_html=True)
+    st.markdown('<h3 class="chat-heading">Ask the transcript</h3>', unsafe_allow_html=True)
 
     # Chat history display
     if st.session_state.chat_history:
@@ -567,56 +785,69 @@ if st.session_state.result:
             else:
                 chat_html += f"""
                 <div class="chat-msg" style="align-items:flex-start">
-                    <span class="chat-label bot-label">🤖 Assistant</span>
+                    <span class="chat-label bot-label">Assistant</span>
                     <div class="chat-bubble bot-bubble">{render_markdown_html(msg['content'])}</div>
                 </div>"""
         chat_html += '</div>'
         st.markdown(chat_html, unsafe_allow_html=True)
     else:
-        st.markdown("""
-        <div class="card" style="text-align:center;padding:2rem">
-            <div style="font-size:2rem;margin-bottom:0.5rem">💬</div>
-            <div style="color:var(--text-muted);font-size:0.85rem">Ask anything about your meeting transcript</div>
+        st.markdown(f"""
+        <div class="card" style="padding:20px;">
+            <div class="card-header" style="margin-bottom:6px;">{_ICONS['chat']}<span>Grounded Q&amp;A</span></div>
+            <div class="card-content" style="color:var(--text-muted);">Ask a question about specific points, owners, or decisions from the transcript.</div>
         </div>""", unsafe_allow_html=True)
 
     # Chat input
     with st.form("chat_form", clear_on_submit=True):
         chat_col1, chat_col2 = st.columns([5, 1], gap="small")
         with chat_col1:
-            user_input = st.text_input("Your question", placeholder="What were the main decisions made?", label_visibility="collapsed")
+            user_input = st.text_input("Your question", placeholder="What decisions were made?", label_visibility="collapsed")
         with chat_col2:
-            send_btn = st.form_submit_button("Send →", use_container_width=True)
+            send_btn = st.form_submit_button("Send", use_container_width=True)
 
     if send_btn and user_input.strip():
         q = user_input.strip()
         try:
-            with st.spinner("Thinking…"):
+            with st.spinner("Searching transcript…"):
                 answer = ask_question(r["rag_chain"], q)
             st.session_state.chat_history.append({"role": "user", "content": q})
             st.session_state.chat_history.append({"role": "assistant", "content": answer})
             st.rerun()
         except Exception as e:
-            st.error(f"❌ Chat error: {e}")
+            st.error(f"Chat error: {e}")
 
     if st.session_state.chat_history:
-        if st.button("🗑️ Clear Chat", type="secondary"):
+        if st.button("Clear chat", type="secondary"):
             st.session_state.chat_history = []
             st.rerun()
 
 else:
     # Empty state
     st.markdown("""
-    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5rem 2rem;text-align:center">
-        <div style="font-size:4rem;margin-bottom:1rem">🎬</div>
-        <div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;color:var(--text);margin-bottom:0.5rem">
-            Ready to Analyse
-        </div>
-        <div style="color:var(--text-muted);font-size:0.85rem;max-width:380px;line-height:1.7">
-            Paste a YouTube URL or local file path in the sidebar, choose your language, and hit <strong>Analyse</strong> to get started.
-        </div>
-        <div style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap;justify-content:center">
-            <span class="badge badge-purple">Transcription</span>
-            <span class="badge badge-cyan">Summarisation</span>
-            <span class="badge badge-green">RAG Chat</span>
-        </div>
+    <div class="empty-shell">
+        <h2 class="empty-headline">Ready to process a recording</h2>
+        <p class="empty-lead">Add a YouTube link or upload a media file in the sidebar, choose the spoken language, and select Analyse.</p>
     </div>""", unsafe_allow_html=True)
+
+    ec1, ec2, ec3 = st.columns(3, gap="medium")
+    with ec1:
+        st.markdown("""
+        <div class="step-card">
+            <div class="step-index">01 · Transcribe</div>
+            <div class="step-heading">Speech to text</div>
+            <div class="step-copy">Runs Whisper locally for English, Sarvam AI for Hinglish, or Gemini captions fallback for cloud URLs.</div>
+        </div>""", unsafe_allow_html=True)
+    with ec2:
+        st.markdown("""
+        <div class="step-card">
+            <div class="step-index">02 · Distill</div>
+            <div class="step-heading">Notes &amp; takeaways</div>
+            <div class="step-copy">Generates a concise title, bullet summary, action items with owners, key decisions, and open questions.</div>
+        </div>""", unsafe_allow_html=True)
+    with ec3:
+        st.markdown("""
+        <div class="step-card">
+            <div class="step-index">03 · Query</div>
+            <div class="step-heading">Transcript Q&amp;A</div>
+            <div class="step-copy">Indexes the transcript into a local Chroma store so follow-up answers stay grounded in what was said.</div>
+        </div>""", unsafe_allow_html=True)
